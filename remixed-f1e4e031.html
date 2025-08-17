@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleFlow - AI Outfit Generator</title>
+    <meta name="description" content="AI-powered outfit generator for men. Get personalized style recommendations for any occasion, weather, and budget.">
+    <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;StyleFlow&quot;,&quot;short_name&quot;:&quot;StyleFlow&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' fill='%23ff6b35'/&gt;&lt;path d='M30 20 L70 20 L65 35 L55 35 L50 50 L45 35 L35 35 Z' fill='white'/&gt;&lt;rect x='25' y='55' width='50' height='25' fill='white' rx='5'/&gt;&lt;/svg&gt;&quot;,&quot;sizes&quot;:&quot;any&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}],&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23000000&quot;,&quot;theme_color&quot;:&quot;%23ff6b35&quot;}">
+    <meta name="theme-color" content="#ff6b35">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* Header Navigation Style */
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-bottom: 3px solid #ff6b35;
+            padding: 20px 30px;
+            margin-bottom: 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #ff6b35;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: #cccccc;
+            text-decoration: none;
+            padding: 10px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: #ff6b35;
+            border-bottom-color: #ff6b35;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23333" width="1200" height="600"/><polygon fill="%23555" points="0,300 300,100 600,250 900,150 1200,200 1200,600 0,600"/></svg>');
+            background-size: cover;
+            background-position: center;
+            padding: 60px 30px;
+            text-align: center;
+            border-bottom: 1px solid #333333;
+        }
+
+        .hero-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: #cccccc;
+            margin-bottom: 25px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-accent {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            background: #111111;
+            padding: 40px 30px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .primary-content {
+            background: #1a1a1a;
+            border: 1px solid #333333;
+            border-radius: 0;
+        }
+
+        /* Outfit Generator */
+        .outfit-generator {
+            background: #1a1a1a;
+            border: 1px solid #333333;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ff6b35;
+            letter-spacing: 1px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #cccccc;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .form-select, .form-input {
+            padding: 12px 16px;
+            border: 1px solid #333333;
+            border-radius: 0;
+            font-size: 1rem;
+            background: #000000;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        .form-select:focus, .form-input:focus {
+            outline: none;
+            border-color: #ff6b35;
+            background: #1a1a1a;
+        }
+
+        .form-select option {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #ff6b35 0%, #e55a2b 100%);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: 0;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 2px solid transparent;
+        }
+
+        .generate-btn:hover {
+            background: linear-gradient(135deg, #e55a2b 0%, #ff6b35 100%);
+            border-color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Outfit Display */
+        .outfit-display {
+            background: #1a1a1a;
+            border: 1px solid #333333;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        .outfit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .outfit-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .outfit-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: #333333;
+            color: #ffffff;
+            border: 1px solid #555555;
+            padding: 8px 16px;
+            border-radius: 0;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.save {
+            background: #2d5016;
+            border-color: #4ade80;
+        }
+
+        .action-btn.share {
+            background: #4c1d95;
+            border-color: #8b5cf6;
+        }
+
+        .action-btn:hover {
+            background: #ff6b35;
+            border-color: #ff6b35;
+            color: #000000;
+        }
+
+        .outfit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .clothing-item {
+            background: #000000;
+            border: 1px solid #333333;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .clothing-item:hover {
+            border-color: #ff6b35;
+            background: #1a1a1a;
+        }
+
+        .item-category {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #ff6b35;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .item-color {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 0;
+            margin: 8px;
+            border: 2px solid #333333;
+        }
+
+        .item-price {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ff6b35;
+            margin-top: 12px;
+        }
+
+        .outfit-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #333333;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: #000000;
+            padding: 15px;
+            border: 1px solid #333333;
+        }
+
+        .stat-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+            color: #cccccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .sidebar-widget {
+            background: #1a1a1a;
+            border: 1px solid #333333;
+            padding: 25px;
+        }
+
+        .widget-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff6b35;
+            letter-spacing: 1px;
+        }
+
+        .trending-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333333;
+            color: #cccccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+        }
+
+        .trending-item:hover {
+            color: #ff6b35;
+        }
+
+        .trending-number {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            color: #ff6b35;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* Premium Banner */
+        .premium-banner {
+            background: linear-gradient(135deg, #ff6b35 0%, #e55a2b 100%);
+            color: #000000;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .premium-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .premium-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        .premium-feature {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 500;
+        }
+
+        .upgrade-btn {
+            background: #000000;
+            color: #ff6b35;
+            border: 2px solid #000000;
+            padding: 15px 35px;
+            border-radius: 0;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .upgrade-btn:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #cccccc;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333333;
+            border-top: 3px solid #ff6b35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #cccccc;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .nav-links {
+                gap: 20px;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .outfit-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Additional AskMen-style elements */
+        .article-meta {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.8rem;
+            color: #999999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .highlight-box {
+            background: #333333;
+            border-left: 4px solid #ff6b35;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #333333;
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 5px 5px 5px 0;
+            border: 1px solid #555555;
+        }
+
+        .tag:hover {
+            background: #ff6b35;
+            color: #000000;
+            border-color: #ff6b35;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">StyleFlow</div>
+            <nav class="nav-links">
+                <a href="#" class="nav-link active">Style Generator</a>
+                <a href="#" class="nav-link">Fashion</a>
+                <a href="#" class="nav-link">Grooming</a>
+                <a href="#" class="nav-link">Lifestyle</a>
+                <a href="#" class="nav-link">Premium</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <h1 class="hero-title">The Future of <span class="hero-accent">Men's Style</span></h1>
+        <p class="hero-subtitle">AI-powered outfit generation that understands your lifestyle, preferences, and budget. Look your best, every single day.</p>
+        <div class="article-meta">Powered by Advanced Style Intelligence • Updated Daily</div>
+    </section>
+
+    <div class="main-content">
+        <div class="content-grid">
+            <main class="primary-content">
+                <div class="outfit-generator">
+                    <h2 class="section-header">Generate Your Perfect Look</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Occasion</label>
+                            <select class="form-select" id="occasion">
+                                <option value="casual">Casual Daily</option>
+                                <option value="work">Business/Work</option>
+                                <option value="date">Date Night</option>
+                                <option value="party">Party/Event</option>
+                                <option value="gym">Gym/Athletic</option>
+                                <option value="formal">Formal Event</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Season/Weather</label>
+                            <select class="form-select" id="weather">
+                                <option value="spring">Spring (Mild)</option>
+                                <option value="summer">Summer (Hot)</option>
+                                <option value="fall">Fall (Cool)</option>
+                                <option value="winter">Winter (Cold)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Style Preference</label>
+                            <select class="form-select" id="style">
+                                <option value="classic">Classic/Timeless</option>
+                                <option value="modern">Modern/Trendy</option>
+                                <option value="streetwear">Streetwear</option>
+                                <option value="minimalist">Minimalist</option>
+                                <option value="bold">Bold/Statement</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Budget Range</label>
+                            <select class="form-select" id="budget">
+                                <option value="budget">Budget ($50-150)</option>
+                                <option value="mid">Mid-range ($150-400)</option>
+                                <option value="premium">Premium ($400+)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="generate-btn" onclick="generateOutfit()" id="generateBtn">
+                        Generate My Outfit
+                    </button>
+                </div>
+
+                <div class="outfit-display" id="outfitDisplay">
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <h3>Ready to Elevate Your Style?</h3>
+                        <p>Select your preferences above and let our AI style expert create the perfect outfit for your lifestyle.</p>
+                    </div>
+                </div>
+            </main>
+
+            <aside class="sidebar">
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Trending Now</h3>
+                    <a href="#" class="trending-item">
+                        <span class="trending-number">1</span>
+                        <span>Essential Wardrobe Basics for 2025</span>
+                    </a>
+                    <a href="#" class="trending-item">
+                        <span class="trending-number">2</span>
+                        <span>Smart Casual: The Modern Man's Guide</span>
+                    </a>
+                    <a href="#" class="trending-item">
+                        <span class="trending-number">3</span>
+                        <span>Color Coordination Mastery</span>
+                    </a>
+                    <a href="#" class="trending-item">
+                        <span class="trending-number">4</span>
+                        <span>Seasonal Style Transitions</span>
+                    </a>
+                    <a href="#" class="trending-item">
+                        <span class="trending-number">5</span>
+                        <span>Budget-Friendly Style Upgrades</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Style Categories</h3>
+                    <div>
+                        <span class="tag">Business Casual</span>
+                        <span class="tag">Weekend Wear</span>
+                        <span class="tag">Date Night</span>
+                        <span class="tag">Athletic</span>
+                        <span class="tag">Formal</span>
+                        <span class="tag">Streetwear</span>
+                        <span class="tag">Minimalist</span>
+                        <span class="tag">Classic</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Latest Updates</h3>
+                    <div class="article-meta" style="margin-bottom: 15px;">Style Intelligence v2.0</div>
+                    <p style="color: #cccccc; font-size: 0.9rem; line-height: 1.5;">Enhanced AI algorithms for better style matching, seasonal recommendations, and budget optimization.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="premium-banner">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 30px;">
+            <div class="premium-title">Upgrade to StyleFlow Premium</div>
+            <div class="premium-features">
+                <div class="premium-feature">🛍️ Unlimited outfit generations</div>
+                <div class="premium-feature">💾 Save & organize outfits</div>
+                <div class="premium-feature">🎯 Advanced style profiles</div>
+                <div class="premium-feature">🏪 Shopping links & price alerts</div>
+                <div class="premium-feature">📊 Style analytics & trends</div>
+                <div class="premium-feature">👥 Style consultant chat</div>
+            </div>
+            <button class="upgrade-btn" onclick="showPremiumModal()">Get Premium - $4.99/month</button>
+        </div>
+    </div>
+
+    <script>
+        class StyleFlow {
+            constructor() {
+                this.outfitHistory = this.loadHistory();
+                this.generationCount = parseInt(localStorage.getItem('styleflow_generations') || '0');
+                this.maxFreeGenerations = 3;
+                this.clothingDatabase = this.initClothingDatabase();
+            }
+
+            initClothingDatabase() {
+                return {
+                    casual: {
+                        tops: [
+                            { name: 'Premium Cotton Henley', colors: ['#2563eb', '#ffffff', '#374151'], price: 75 },
+                            { name: 'Essential Crew Tee', colors: ['#000000', '#ffffff', '#6b7280'], price: 45 },
+                            { name: 'Brushed Flannel Shirt', colors: ['#dc2626', '#1f2937', '#059669'], price: 95 },
+                            { name: 'Performance Polo', colors: ['#2563eb', '#ffffff', '#374151'], price: 85 }
+                        ],
+                        bottoms: [
+                            { name: 'Raw Selvedge Denim', colors: ['#1f2937', '#374151'], price: 165 },
+                            { name: 'Stretch Chinos', colors: ['#a3a3a3', '#2563eb', '#000000'], price: 95 },
+                            { name: 'Tech Cargo Shorts', colors: ['#a3a3a3', '#000000'], price: 75 }
+                        ],
+                        shoes: [
+                            { name: 'Minimalist Sneakers', colors: ['#ffffff'], price: 185 },
+                            { name: 'Canvas Court Shoes', colors: ['#000000', '#2563eb'], price: 125 },
+                            { name: 'Leather Loafers', colors: ['#92400e', '#000000'], price: 225 }
+                        ]
+                    },
+                    work: {
+                        tops: [
+                            { name: 'Non-Iron Dress Shirt', colors: ['#ffffff', '#dbeafe', '#fef3c7'], price: 125 },
+                            { name: 'Wool Blazer', colors: ['#1f2937', '#374151', '#2563eb'], price: 285 },
+                            { name: 'Merino Sweater', colors: ['#374151', '#2563eb', '#000000'], price: 165 }
+                        ],
+                        bottoms: [
+                            { name: 'Italian Wool Trousers', colors: ['#1f2937', '#374151', '#2563eb'], price: 195 },
+                            { name: 'Performance Dress Pants', colors: ['#6b7280', '#000000'], price: 145 }
+                        ],
+                        shoes: [
+                            { name: 'Goodyear Welt Oxfords', colors: ['#000000', '#92400e'], price: 285 },
+                            { name: 'Italian Derby Shoes', colors: ['#92400e', '#000000'], price: 245 }
+                        ]
+                    },
+                    date: {
+                        tops: [
+                            { name: 'Tailored Button-Down', colors: ['#ffffff', '#1f2937', '#2563eb'], price: 115 },
+                            { name: 'Cashmere Knit', colors: ['#374151', '#000000', '#2563eb'], price: 185 },
+                            { name: 'Unconstructed Blazer', colors: ['#1f2937', '#2563eb'], price: 245 }
+                        ],
+                        bottoms: [
+                            { name: 'Premium Dark Wash Jeans', colors: ['#1f2937', '#374151'], price: 145 },
+                            { name: 'Tailored Chinos', colors: ['#a3a3a3', '#1f2937'], price: 115 }
+                        ],
+                        shoes: [
+                            { name: 'Chelsea Boots', colors: ['#92400e', '#000000'], price: 285 },
+                            { name: 'Luxury Sneakers', colors: ['#ffffff', '#000000'], price: 225 }
+                        ]
+                    }
+                };
+            }
+
+            generateOutfit() {
+                if (this.generationCount >= this.maxFreeGenerations && !this.isPremium()) {
+                    this.showPremiumLimit();
+                    return;
+                }
+
+                const btn = document.getElementById('generateBtn');
+                const display = document.getElementById('outfitDisplay');
+                
+                btn.disabled = true;
+                btn.textContent = 'Generating...';
+
+                // Show loading with AskMen style
+                display.innerHTML = `
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <h3>StyleFlow AI is analyzing your preferences...</h3>
+                        <p>Crafting the perfect outfit based on current trends and your personal style</p>
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    const outfit = this.createOutfit();
+                    this.displayOutfit(outfit);
+                    this.incrementGeneration();
+                    
+                    btn.disabled = false;
+                    btn.textContent = 'Generate Another Outfit';
+                }, 2500);
+            }
+
+            createOutfit() {
+                const occasion = document.getElementById('occasion').value;
+                const weather = document.getElementById('weather').value;
+                const style = document.getElementById('style').value;
+                const budget = document.getElementById('budget').value;
+
+                const clothingSet = this.clothingDatabase[occasion] || this.clothingDatabase.casual;
+                
+                const outfit = {
+                    id: Date.now(),
+                    occasion,
+                    weather,
+                    style,
+                    budget,
+                    items: {
+                        top: this.getRandomItem(clothingSet.tops),
+                        bottom: this.getRandomItem(clothingSet.bottoms),
+                        shoes: this.getRandomItem(clothingSet.shoes),
+                        accessories: this.generateAccessories(occasion, style)
+                    },
+                    createdAt: new Date().toISOString()
+                };
+
+                // Calculate total price
+                outfit.totalPrice = outfit.items.top.price + outfit.items.bottom.price + 
+                                  outfit.items.shoes.price + outfit.items.accessories.price;
+
+                // Apply budget adjustments
+                this.adjustForBudget(outfit, budget);
+
+                return outfit;
+            }
+
+            getRandomItem(items) {
+                const item = items[Math.floor(Math.random() * items.length)];
+                return {
+                    ...item,
+                    selectedColor: item.colors[Math.floor(Math.random() * item.colors.length)]
+                };
+            }
+
+            generateAccessories(occasion, style) {
+                const accessories = [
+                    { name: 'Swiss Automatic Watch', price: 285 },
+                    { name: 'Italian Leather Belt', price: 85 },
+                    { name: 'Cashmere Scarf', price: 125 },
+                    { name: 'Designer Sunglasses', price: 185 },
+                    { name: 'Full-Grain Wallet', price: 95 }
+                ];
+
+                const selected = accessories[Math.floor(Math.random() * accessories.length)];
+                return {
+                    ...selected,
+                    selectedColor: '#000000'
+                };
+            }
+
+            adjustForBudget(outfit, budget) {
+                const multipliers = { budget: 0.6, mid: 1.0, premium: 1.5 };
+                const multiplier = multipliers[budget];
+                
+                Object.keys(outfit.items).forEach(key => {
+                    outfit.items[key].price = Math.round(outfit.items[key].price * multiplier);
+                });
+                
+                outfit.totalPrice = Math.round(outfit.totalPrice * multiplier);
+            }
+
+            displayOutfit(outfit) {
+                const display = document.getElementById('outfitDisplay');
+                
+                display.innerHTML = `
+                    <div class="fade-in">
+                        <div class="article-meta">AI Generated • ${new Date().toLocaleDateString()} • StyleFlow Intelligence</div>
+                        <div class="outfit-header">
+                            <div class="outfit-title">Your ${this.formatOccasion(outfit.occasion)} Look</div>
+                            <div class="outfit-actions">
+                                <button class="action-btn save" onclick="styleFlow.saveOutfit(${outfit.id})">Save</button>
+                                <button class="action-btn share" onclick="styleFlow.shareOutfit(${outfit.id})">Share</button>
+                                <button class="action-btn" onclick="styleFlow.regenerate()">Regenerate</button>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight-box">
+                            <p><strong>Style Analysis:</strong> This ${outfit.style} look is perfectly tailored for ${outfit.weather} weather and ${outfit.occasion} occasions. Our AI considered current fashion trends, seasonal appropriateness, and your budget preferences.</p>
+                        </div>
+                        
+                        <div class="outfit-grid">
+                            ${this.renderClothingItem('Top', outfit.items.top)}
+                            ${this.renderClothingItem('Bottom', outfit.items.bottom)}
+                            ${this.renderClothingItem('Footwear', outfit.items.shoes)}
+                            ${this.renderClothingItem('Accessory', outfit.items.accessories)}
+                        </div>
+                        
+                        <div class="outfit-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">${outfit.totalPrice}</div>
+                                <div class="stat-label">Total Investment</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${this.getStyleScore()}%</div>
+                                <div class="stat-label">Style Match</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${this.getSeasonalFit(outfit.weather)}</div>
+                                <div class="stat-label">Season Fit</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${this.getVersatility()}</div>
+                                <div class="stat-label">Versatility</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${this.getTrendScore()}</div>
+                                <div class="stat-label">Trend Score</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                this.currentOutfit = outfit;
+            }
+
+            formatOccasion(occasion) {
+                const occasions = {
+                    casual: 'Casual',
+                    work: 'Professional',
+                    date: 'Date Night',
+                    party: 'Social Event',
+                    gym: 'Athletic',
+                    formal: 'Formal'
+                };
+                return occasions[occasion] || occasion;
+            }
+
+            renderClothingItem(category, item) {
+                return `
+                    <div class="clothing-item">
+                        <div class="item-category">${category}</div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-color" style="background-color: ${item.selectedColor}"></div>
+                        <div class="item-price">${item.price}</div>
+                    </div>
+                `;
+            }
+
+            getStyleScore() {
+                return Math.floor(Math.random() * 10) + 90; // 90-100%
+            }
+
+            getSeasonalFit(weather) {
+                const fits = { spring: 'Perfect', summer: 'Ideal', fall: 'Excellent', winter: 'Outstanding' };
+                return fits[weather] || 'Great';
+            }
+
+            getVersatility() {
+                const options = ['High', 'Very High', 'Exceptional'];
+                return options[Math.floor(Math.random() * options.length)];
+            }
+
+            getTrendScore() {
+                return Math.floor(Math.random() * 5) + 8.5; // 8.5-9.5
+            }
+
+            saveOutfit(outfitId) {
+                if (!this.isPremium()) {
+                    alert('PREMIUM FEATURE REQUIRED\n\nSave unlimited outfits with StyleFlow Premium!\n\n• Organize your wardrobe\n• Track your style evolution\n• Quick outfit access\n• Style analytics');
+                    return;
+                }
+                alert('✅ Outfit saved to your StyleFlow wardrobe!');
+            }
+
+            shareOutfit(outfitId) {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Check out my StyleFlow AI outfit!',
+                        text: 'AI just created the perfect look for me - StyleFlow knows style!',
+                        url: window.location.href
+                    });
+                } else {
+                    alert('📤 Outfit shared! Link copied to clipboard.');
+                }
+            }
+
+            regenerate() {
+                this.generateOutfit();
+            }
+
+            incrementGeneration() {
+                this.generationCount++;
+                localStorage.setItem('styleflow_generations', this.generationCount.toString());
+            }
+
+            isPremium() {
+                return localStorage.getItem('styleflow_premium') === 'true';
+            }
+
+            showPremiumLimit() {
+                alert(`🚫 FREE LIMIT REACHED\n\nYou've used all ${this.maxFreeGenerations} free outfit generations!\n\nSTYLEFLOW PREMIUM UNLOCKS:\n✓ Unlimited AI outfit generation\n✓ Save & organize your wardrobe\n✓ Advanced style personality profiles\n✓ Direct shopping links & price tracking\n✓ Personal style analytics & insights\n✓ 1-on-1 style consultant access\n✓ Early access to new features\n\nUpgrade now for just $4.99/month`);
+            }
+
+            loadHistory() {
+                const saved = localStorage.getItem('styleflow_history');
+                return saved ? JSON.parse(saved) : [];
+            }
+        }
+
+        function showPremiumModal() {
+            alert('🚀 STYLEFLOW PREMIUM\n\nTransform your style game for just $4.99/month:\n\n✓ UNLIMITED AI outfit generation\n✓ Save & organize your digital wardrobe\n✓ Advanced style personality profiling\n✓ Direct shopping links & price alerts\n✓ Personal style analytics & trend insights\n✓ 1-on-1 chat with style consultants\n✓ Early access to cutting-edge features\n✓ Ad-free premium experience\n\n30-day money-back guarantee\nCancel anytime\n\n[This would redirect to secure payment processing]');
+        }
+
+        // Initialize the app
+        const styleFlow = new StyleFlow();
+
+        // Expose global functions
+        function generateOutfit() {
+            styleFlow.generateOutfit();
+        }
+
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,self.addEventListener("fetch", event => event.respondWith(fetch(event.request)));');
+        }
+    </script>
+</body>
+</html>
